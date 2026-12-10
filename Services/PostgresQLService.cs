@@ -373,11 +373,10 @@ namespace SER.Utilitties.NetCore.Services
 
         public async Task<int> GetCountDBAsync(string query, Dictionary<string, object> Params = null, List<NpgsqlParameter> NpgsqlParams = null)
         {
-            string SqlConnectionStr = _optionsDelegate.CurrentValue.ConnectionString;
             string Query = @"select count(*) from ( " + query + " ) as p";
             Stopwatch sw = new Stopwatch();
 
-            using (NpgsqlConnection _conn = new NpgsqlConnection(SqlConnectionStr))
+            using (NpgsqlConnection _conn = _optionsDelegate.CurrentValue.CreateConnection())
             {
                 try
                 {
@@ -413,7 +412,6 @@ namespace SER.Utilitties.NetCore.Services
          string OrderBy = "", string GroupBy = "", bool commit = false, bool jObject = false, bool json = true, string take = null, string page = null,
          string queryCount = null, string connection = null, List<NpgsqlParameter> NpgsqlParams = null)
         {
-            string SqlConnectionStr = connection ?? _optionsDelegate.CurrentValue.ConnectionString;
 
             StringBuilder sb = new StringBuilder();
             string Query = query;
@@ -461,7 +459,7 @@ namespace SER.Utilitties.NetCore.Services
             Stopwatch sw = new Stopwatch();
             //var conn = _context.Database.GetDbConnection();
 
-            using (NpgsqlConnection _conn = new NpgsqlConnection(SqlConnectionStr))
+            using (NpgsqlConnection _conn = _optionsDelegate.CurrentValue.CreateConnection(connection))
             {
                 try
                 {
@@ -617,7 +615,6 @@ namespace SER.Utilitties.NetCore.Services
            bool serialize = false, string connection = null, string prefix = null, string whereArgs = null)
             where E : class
         {
-            string SqlConnectionStr = connection ?? _optionsDelegate.CurrentValue.ConnectionString;
             StringBuilder sb = new StringBuilder();
             string Query = query;
             PagedResultBase pageResult = null;
@@ -711,7 +708,7 @@ namespace SER.Utilitties.NetCore.Services
             Stopwatch sw = new Stopwatch();
             var list = new List<E>();
 
-            using (NpgsqlConnection _conn = new NpgsqlConnection(SqlConnectionStr))
+            using (NpgsqlConnection _conn = _optionsDelegate.CurrentValue.CreateConnection(connection))
             {
                 try
                 {

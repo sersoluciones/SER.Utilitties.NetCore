@@ -99,11 +99,10 @@ namespace SER.Utilitties.NetCore.Services
 
         public async Task<int> GetCountDBAsync(string query, Dictionary<string, object> Params = null)
         {
-            string SqlConnectionStr = _optionsDelegate.CurrentValue.ConnectionString;
             string Query = @"select count(*) from ( " + query + " ) as p";
             Stopwatch sw = new Stopwatch();
 
-            using (NpgsqlConnection _conn = new NpgsqlConnection(SqlConnectionStr))
+            using (NpgsqlConnection _conn = _optionsDelegate.CurrentValue.CreateConnection())
             {
                 try
                 {
