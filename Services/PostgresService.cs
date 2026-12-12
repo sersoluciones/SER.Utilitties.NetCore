@@ -56,12 +56,6 @@ namespace SER.Utilitties.NetCore.Services
             _optionsDelegate = optionsDelegate;
         }
 
-        // Helper method to get connection string from configuration
-        private string GetConnectionString()
-        {
-            return _optionsDelegate.CurrentValue.ConnectionString;
-        }
-
         /// <summary>
         /// Helper method to configure NpgsqlCommand with query, timeout, and parameters
         /// Eliminates code duplication across multiple database operations
@@ -343,7 +337,7 @@ namespace SER.Utilitties.NetCore.Services
         /// </summary>
         public async Task<IEnumerable<dynamic>> GetDataWithDapper(string query, object parameters = null)
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             var stopwatch = Stopwatch.StartNew();
 
             try
@@ -373,7 +367,7 @@ namespace SER.Utilitties.NetCore.Services
         /// </summary>
         public async Task<IEnumerable<T>> GetDataWithDapper<T>(string query, object parameters = null)
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             var stopwatch = Stopwatch.StartNew();
 
             try
@@ -402,7 +396,7 @@ namespace SER.Utilitties.NetCore.Services
         /// </summary>
         public async Task<T> GetSingleWithDapper<T>(string query, object parameters = null)
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             var stopwatch = Stopwatch.StartNew();
 
             try
@@ -431,7 +425,7 @@ namespace SER.Utilitties.NetCore.Services
         /// </summary>
         public async Task<int> ExecuteWithDapper(string query, object parameters = null)
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             var stopwatch = Stopwatch.StartNew();
 
             try
@@ -460,7 +454,7 @@ namespace SER.Utilitties.NetCore.Services
         /// </summary>
         public async Task<T> GetScalarWithDapper<T>(string query, object parameters = null)
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             var stopwatch = Stopwatch.StartNew();
 
             try
@@ -553,7 +547,7 @@ namespace SER.Utilitties.NetCore.Services
             List<(string Query, object Parameters)> operations,
             Func<List<IEnumerable<dynamic>>, List<T>> resultProcessor = null)
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             await connection.OpenAsync();
 
             using var transaction = await connection.BeginTransactionAsync();
@@ -584,7 +578,7 @@ namespace SER.Utilitties.NetCore.Services
         /// </summary>
         public async Task<int> BulkInsertAsync<T>(string tableName, IEnumerable<T> entities) where T : class
         {
-            using var connection = new NpgsqlConnection(GetConnectionString());
+            using var connection = _optionsDelegate.CurrentValue.CreateConnection();
             await connection.OpenAsync();
 
             var properties = typeof(T).GetProperties()
@@ -633,7 +627,7 @@ namespace SER.Utilitties.NetCore.Services
             bool jObject = false, bool json = true, string connection = null, string prefix = null,
             string? pageStr = null, string? takeStr = null, string? queryCount = null, bool skipClauseWhere = false, int locationClauseWhere = 0) where E : class
         {
-            using var conn = new NpgsqlConnection(connection ?? GetConnectionString());
+            using var conn = _optionsDelegate.CurrentValue.CreateConnection(connection);
             var stopwatch = Stopwatch.StartNew();
 
             StringBuilder sb = new();

@@ -55,12 +55,6 @@ namespace SER.Utilitties.NetCore.Services
             _optionsDelegate = optionsDelegate;
         }
 
-        // Helper method to get connection string from configuration
-        private string GetConnectionString()
-        {
-            return _optionsDelegate.CurrentValue.ConnectionString;
-        }
-
         /// <summary>
         /// Helper method to configure NpgsqlCommand with query, timeout, and parameters
         /// Eliminates code duplication across multiple database operations
@@ -109,7 +103,7 @@ namespace SER.Utilitties.NetCore.Services
         {
             var stopwatch = Stopwatch.StartNew();
 
-            await using var connection = new NpgsqlConnection(connectionString);
+            await using var connection = _optionsDelegate.CurrentValue.CreateConnection(connectionString);
             try
             {
                 await connection.OpenAsync();
@@ -587,7 +581,7 @@ namespace SER.Utilitties.NetCore.Services
             string countQuery = @"SELECT COUNT(*) FROM ( " + query + " ) as p";
 
             return await ExecuteWithTimingAsync(
-                GetConnectionString(),
+                null,
                 countQuery,
                 Params,
                 NpgsqlParams,
@@ -600,7 +594,6 @@ namespace SER.Utilitties.NetCore.Services
          string OrderBy = "", string GroupBy = "", bool commit = false, bool jObject = false, bool json = true, string take = null, string page = null,
          string queryCount = null, string connection = null, List<NpgsqlParameter> NpgsqlParams = null)
         {
-            string SqlConnectionStr = connection ?? GetConnectionString();
 
             StringBuilder sb = new StringBuilder();
             string Query = query;
@@ -649,7 +642,7 @@ namespace SER.Utilitties.NetCore.Services
             Stopwatch sw = new();
             //var conn = _context.Database.GetDbConnection();
 
-            await using (NpgsqlConnection _conn = new NpgsqlConnection(SqlConnectionStr))
+            await using (NpgsqlConnection _conn = _optionsDelegate.CurrentValue.CreateConnection(connection))
             {
                 try
                 {
@@ -802,7 +795,6 @@ namespace SER.Utilitties.NetCore.Services
            bool serialize = false, string connection = null, string prefix = null, string whereArgs = null)
             where E : class
         {
-            string SqlConnectionStr = connection ?? GetConnectionString();
             StringBuilder sb = new StringBuilder();
             string Query = query;
             PagedResultBase pageResult = null;
@@ -900,7 +892,7 @@ namespace SER.Utilitties.NetCore.Services
             Stopwatch sw = new Stopwatch();
             var list = new List<E>();
 
-            await using (NpgsqlConnection _conn = new NpgsqlConnection(SqlConnectionStr))
+            await using (NpgsqlConnection _conn = _optionsDelegate.CurrentValue.CreateConnection(connection))
             {
                 try
                 {
